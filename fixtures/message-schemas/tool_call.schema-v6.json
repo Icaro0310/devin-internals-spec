@@ -6,7 +6,7 @@
   "kind": "tool_call",
   "meta_schema_version": 6,
   "status": "verified",
-  "provenance": "aggregate shape of live v6 stores (27 DBs, 17972 rows) inspected 2026-10-27 (Linux) — field names/types only, no values captured",
+  "provenance": "aggregate shape of live v6 stores (27 DBs, 17972 rows) inspected 2026-10-27 (Linux); drift rescan of 28 live v6 stores (7547 rows) 2026-11-29 — field names/types only, no values captured",
   "fields": {
     "kind": {
       "types": ["str"], "presence": "always", "status": "verified",
@@ -52,32 +52,35 @@
     },
     "content.status": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
-      "values": ["completed", "failed"],
-      "documented_unverified": ["pending", "in_progress"],
+      "values": ["completed", "failed", "in_progress"],
+      "documented_unverified": ["pending"],
       "closed": true,
-      "note": "ACP ToolCallStatus is pending|in_progress|completed|failed — only terminal states observed; rows persist lifecycle snapshots. Absent on a minority of rows."
+      "note": "ACP ToolCallStatus is pending|in_progress|completed|failed — 'in_progress' promoted to observed 2026-11-29; only 'pending' remains unseen. Absent on a minority of rows."
     },
     "content.kind": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
-      "values": ["edit", "execute", "fetch", "read", "search"],
-      "documented_unverified": ["delete", "move", "think", "switch_mode", "other"],
+      "values": ["edit", "execute", "fetch", "read", "search", "other"],
+      "documented_unverified": ["delete", "move", "think", "switch_mode"],
       "closed": true,
-      "note": "ACP ToolKind — upstream enum completed by documented_unverified"
+      "note": "ACP ToolKind — 'other' promoted to observed 2026-11-29; upstream enum completed by documented_unverified"
     },
     "content.rawInput": {
       "types": ["dict"], "presence": "sometimes", "status": "verified",
       "open": true,
       "note": "per-tool argument space — children not enumerated (command/file_path/shell_id/…). Absent on a minority of rows."
     },
+    "content.rawOutput": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "raw tool output string — observed 2026-11-29 on the environment/terminal event family"
+    },
     "content.content": {
       "types": ["list"], "presence": "sometimes", "status": "verified"
     },
     "content.content[].type": {
       "types": ["str"], "presence": "always", "status": "verified",
-      "values": ["content", "diff"],
-      "documented_unverified": ["terminal"],
+      "values": ["content", "diff", "terminal"],
       "closed": true,
-      "note": "ACP ToolCallContent union — 'terminal' variant documented upstream, never observed"
+      "note": "ACP ToolCallContent union — all three variants observed ('terminal' promoted 2026-11-29; carries content.content[].terminalId)"
     },
     "content.content[].content": {
       "types": ["dict"], "presence": "sometimes", "status": "verified",
@@ -95,6 +98,14 @@
     "content.content[].newText": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
       "note": "diff items"
+    },
+    "content.content[].terminalId": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "terminal-variant items — observed 2026-11-29"
+    },
+    "content.content[].changes": {
+      "types": ["list"], "presence": "sometimes", "status": "verified",
+      "note": "file-change items {fileType,operation,path} — observed 2026-11-29"
     },
     "content.content[]._meta": {
       "types": ["dict"], "presence": "sometimes", "status": "verified",
@@ -206,8 +217,8 @@
       "note": "hook-execution tool_calls"
     },
     "content._meta[\"cognition.ai/exitCode\"]": {
-      "types": ["int"], "presence": "sometimes", "status": "verified",
-      "note": "hook-execution tool_calls"
+      "types": ["int", "str"], "presence": "sometimes", "status": "verified",
+      "note": "hook-execution tool_calls; str variant observed 2026-11-29 on the environment/terminal event family (shellSources-sourced rows serialise _meta values as strings)"
     },
     "content._meta[\"cognition.ai/output\"]": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
@@ -228,11 +239,35 @@
     "content._meta[\"cognition.ai/errorKind\"]": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
       "note": "hook-execution tool_calls"
+    },
+    "streaming": {
+      "types": ["bool"], "presence": "sometimes", "status": "verified",
+      "note": "top-level streaming flag on the newer event-family rows — observed 2026-11-29"
+    },
+    "sourceEventId": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "source ACP event id on the newer event-family rows — observed 2026-11-29"
+    },
+    "environmentSuggestionStart": {
+      "types": ["dict"], "presence": "sometimes", "status": "verified",
+      "open": true,
+      "note": "embedded environment-suggestion event (content/_meta mirror a ToolCall update) — children not enumerated; observed 2026-11-29"
+    },
+    "shellSources": {
+      "types": ["dict"], "presence": "sometimes", "status": "verified",
+      "open": true,
+      "note": "embedded shell-source record {fields,message,meta,phases}; its meta map stringifies values (cognition.ai/exitCode appears as str) — children not enumerated; observed 2026-11-29"
+    },
+    "terminal": {
+      "types": ["dict"], "presence": "sometimes", "status": "verified",
+      "open": true,
+      "note": "terminal-state block {terminalId,completion,exitStatus,segmentsByEventId(dynamic event:* keys),segmentIds} — children not enumerated; observed 2026-11-29"
     }
   },
   "notes": [
     "content.content[] items are the ACP ToolCallContent union — 'terminal' is the only documented variant never observed.",
     "content.rawInput children are the per-tool argument space (open) — new tool arguments are not contradictions.",
-    "content._meta hook-execution variant (observed 2026-11-12 on 89 rows across 4 live stores): tool_call rows produced by shell hooks carry hookId/executionId/phase/command/durationMs/exitCode/showOutput (+output/decision/error/errorKind) instead of inferenceToolName, and no content.kind."
+    "content._meta hook-execution variant (observed 2026-11-12 on 89 rows across 4 live stores): tool_call rows produced by shell hooks carry hookId/executionId/phase/command/durationMs/exitCode/showOutput (+output/decision/error/errorKind) instead of inferenceToolName, and no content.kind.",
+    "2026-11-29 drift rescan (28 live v6 stores): exitCode widened to int|str; content.status 'in_progress', content.kind 'other' and content.content[].type 'terminal' promoted to observed; the environment/terminal event family adds top-level streaming/sourceEventId/environmentSuggestionStart/shellSources/terminal plus content.rawOutput — shellSources.meta serialises _meta values as strings."
   ]
 }

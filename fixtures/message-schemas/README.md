@@ -77,7 +77,8 @@ vocabularies — never message contents.
 
 `meta.schema_version` selects the fixture set: **v1** knows
 `user_message`, `agent_message`, `agent_thought`, `tool_call`; **v6**
-adds `plan` and `subagent`. `tool_call_update` fixtures exist for both
+adds `plan`, `subagent`, `progress_marker` and `scripted_run` (the last
+two first observed 2026-11-29). `tool_call_update` fixtures exist for both
 versions as `unverified` (documented in `docs/SESSION-EVIDENCE.md` §6.2,
 absent from all sampled stores). A kind or version with no fixture is a
 contradiction — the intended drift signal.

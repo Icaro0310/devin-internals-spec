@@ -6,7 +6,7 @@
   "kind": "_meta",
   "meta_schema_version": 6,
   "status": "verified",
-  "provenance": "aggregate shape of 34 live v6 stores inspected 2026-10-27 (Linux) — key names/types only, no values captured",
+  "provenance": "aggregate shape of 34 live v6 stores inspected 2026-10-27 (Linux); drift rescan of 28 live v6 stores 2026-11-29 — key names/types only, no values captured",
   "fields": {
     "schema_version": {
       "types": ["str"], "presence": "always", "status": "verified",
@@ -32,6 +32,23 @@
     "info.availableCommands": {
       "types": ["list"], "presence": "always", "status": "verified"
     },
+    "info._meta": {
+      "types": ["dict"], "presence": "sometimes", "status": "verified",
+      "open": true,
+      "note": "producer-defined annotation block — children not enumerated; observed 2026-11-29"
+    },
+    "info.activatedPlugins": {
+      "types": ["list"], "presence": "sometimes", "status": "verified",
+      "note": "observed 2026-11-29"
+    },
+    "info.availableMentionTypes": {
+      "types": ["list"], "presence": "sometimes", "status": "verified",
+      "note": "observed 2026-11-29"
+    },
+    "info.failedPlugins": {
+      "types": ["list"], "presence": "sometimes", "status": "verified",
+      "note": "observed 2026-11-29"
+    },
     "truncated": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
       "values": ["0", "1"], "closed": true,
@@ -40,6 +57,24 @@
     "janitor_managed": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
       "note": "observed on 5/36 v6 stores (2026-10-27); value is an opaque token — vocabulary not enumerated; spec keeps the key space open"
+    },
+    "history_skeleton": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "json_text": true, "open": true,
+      "note": "JSON-encoded dict {items, totals} — observed on 1 v6 store 2026-11-29"
+    },
+    "payload_bytes": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "integer byte count encoded as TEXT — observed on 1 v6 store 2026-11-29"
+    },
+    "source_history": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "json_text": true, "open": true,
+      "note": "JSON-encoded dict {coordinate,keySpace,replayFilterVersion,replayedTail,segments,version} — observed on 1 v6 store 2026-11-29"
+    },
+    "writer": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "opaque token — observed on 1 v6 store 2026-11-29"
     }
   },
   "store_checks": [

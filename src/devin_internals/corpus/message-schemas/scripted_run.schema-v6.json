@@ -1,0 +1,134 @@
+{
+  "fixture": "message-schema",
+  "format_version": 1,
+  "store": "User/acp-messages/<session-uuid>.db",
+  "table": "messages",
+  "kind": "scripted_run",
+  "meta_schema_version": 6,
+  "status": "verified",
+  "provenance": "aggregate shape of 1 live v6 store (3 rows) inspected 2026-11-29 (Linux) — field names/types only, no values captured",
+  "fields": {
+    "kind": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["scripted_run"], "closed": true,
+      "note": "mirrors the messages.kind column"
+    },
+    "id": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "turnId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "scriptedRunId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages": {
+      "types": ["list"], "presence": "always", "status": "verified",
+      "note": "the scripted run's captured child envelopes (tool_call rows)"
+    },
+    "childMessages[].id": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].kind": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["tool_call"],
+      "note": "only 'tool_call' children observed (n=3) — vocabulary kept open"
+    },
+    "childMessages[].parentId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].streaming": {
+      "types": ["bool"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].sourceEventId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].sourceEventIsStart": {
+      "types": ["bool"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].sourceEventTimestampMs": {
+      "types": ["int"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].sourceEventType": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].warnings": {
+      "types": ["list"], "presence": "always", "status": "verified",
+      "note": "observed empty"
+    },
+    "childMessages[].content": {
+      "types": ["dict"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content.toolCallId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content.title": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content.status": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["completed"],
+      "note": "only 'completed' observed (n=3) — ACP ToolCallStatus applies, vocabulary kept open"
+    },
+    "childMessages[].content.kind": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["other"],
+      "note": "only 'other' observed (n=3) — ACP ToolKind applies, vocabulary kept open"
+    },
+    "childMessages[].content.rawInput": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "note": "serialised string here (not a dict as on top-level tool_call content.rawInput)"
+    },
+    "childMessages[].content.rawOutput": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta": {
+      "types": ["dict"], "presence": "always", "status": "verified",
+      "open": true,
+      "note": "cognition.ai/* namespace — open; declared children asserted, others tolerated"
+    },
+    "childMessages[].content._meta[\"cognition.ai/eventId\"]": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/eventType\"]": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["scripted_tools"],
+      "note": "only 'scripted_tools' observed (n=3) — vocabulary kept open"
+    },
+    "childMessages[].content._meta[\"cognition.ai/timestamp\"]": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/completedTimestamp\"]": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/contentsKey\"]": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "absent on 2/3 sampled children"
+    },
+    "childMessages[].content._meta[\"cognition.ai/exitCode\"]": {
+      "types": ["int"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/placement\"]": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["folded"],
+      "note": "only 'folded' observed (n=3) — vocabulary kept open"
+    },
+    "childMessages[].content._meta[\"cognition.ai/placementReason\"]": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["work"],
+      "note": "only 'work' observed (n=3) — vocabulary kept open"
+    },
+    "childMessages[].content._meta[\"cognition.ai/priority\"]": {
+      "types": ["int"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/shellId\"]": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "childMessages[].content._meta[\"cognition.ai/streaming\"]": {
+      "types": ["bool"], "presence": "always", "status": "verified"
+    }
+  },
+  "notes": [
+    "First observed 2026-11-29 (store 85254cc8…, 3 rows): replayed tool-call bundles from scripted runs (cognition.ai/eventType=scripted_tools). Small-sample evidence — shapes may widen."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "fixture": "message-schema",
+  "format_version": 1,
+  "store": "User/acp-messages/<session-uuid>.db",
+  "table": "messages",
+  "kind": "progress_marker",
+  "meta_schema_version": 6,
+  "status": "verified",
+  "provenance": "aggregate shape of 1 live v6 store (19 rows) inspected 2026-11-29 (Linux) — field names/types only, no values captured",
+  "fields": {
+    "kind": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["progress_marker"], "closed": true,
+      "note": "mirrors the messages.kind column"
+    },
+    "id": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "streaming": {
+      "types": ["bool"], "presence": "always", "status": "verified",
+      "note": "present on all 19 sampled rows — newer event-family flag"
+    },
+    "marker": {
+      "types": ["dict"], "presence": "always", "status": "verified"
+    },
+    "marker.eventId": {
+      "types": ["str"], "presence": "always", "status": "verified"
+    },
+    "marker.kind": {
+      "types": ["str"], "presence": "always", "status": "verified",
+      "values": ["finished", "group_close", "terminal"],
+      "note": "observed vocabulary on 19 rows — kept open (upstream enum not documented)"
+    },
+    "marker.shellId": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "absent on non-shell markers (~21% of sampled rows)"
+    },
+    "marker.timestampMs": {
+      "types": ["int"], "presence": "always", "status": "verified",
+      "note": "epoch ms"
+    }
+  },
+  "notes": [
+    "First observed 2026-11-29 (store 85254cc8…, 19 rows): progress markers for shell/terminal lifecycle events. Single-store evidence — shapes may widen."
+  ]
+}

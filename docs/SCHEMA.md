@@ -173,7 +173,7 @@ the failure.
 | `meta.schema_version` | observed `messages.kind` |
 |---|---|
 | `1` | `user_message`, `agent_message`, `agent_thought`, `tool_call` |
-| `6` | those four + `plan`, `subagent` (v6 additions — never observed under v1) |
+| `6` | those four + `plan`, `subagent`, `progress_marker`, `scripted_run` (v6 additions — never observed under v1; the last two first observed 2026-11-29 on a single store each) |
 
 `tool_call_update` stays **documented-only** (SESSION-EVIDENCE.md §6.2
 lists it in the session-update vocabulary): it carries `unverified`
@@ -197,8 +197,21 @@ children are asserted, undeclared ones tolerated);
 `subagent.childMessages[]` recursion (open); open vocabularies such as
 `warnings[].level` and `content.status` beyond their observed values
 (`closed` only where the upstream enum is fully documented);
-`plan`/`subagent` under v1 are contradictions *by absence of observed
-evidence*, not by proof of impossibility.
+`plan`/`subagent`/`progress_marker`/`scripted_run` under v1 are
+contradictions *by absence of observed evidence*, not by proof of
+impossibility.
+
+**2026-11-29 drift rescan** (28 live v6 stores): the product gained a
+second content-item envelope family — `content[]` items keyed by
+`messageId` with a top-level `streaming` flag and **no** `sessionUpdate`
+(demoted to `sometimes` on `agent_message`/`agent_thought`), plus
+`resource_link` content blocks (`uri`/`name`/`mimeType`/`size` instead of
+`text`). `tool_call` gained an environment/terminal event family
+(`environmentSuggestionStart`, `shellSources`, `terminal`, `rawOutput`)
+whose serialised meta stringifies values — `cognition.ai/exitCode` can
+be `str`, not just `int`. Vocabulary promoted to observed:
+`content.status=in_progress`, `content.kind=other`,
+`content.content[].type=terminal`, `content[].content.type=resource_link`.
 
 ## 3. `User/globalStorage/state.vscdb` — VS Code-style KV store
 
