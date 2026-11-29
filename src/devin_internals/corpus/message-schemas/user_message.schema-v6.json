@@ -6,7 +6,7 @@
   "kind": "user_message",
   "meta_schema_version": 6,
   "status": "verified",
-  "provenance": "aggregate shape of live v6 stores (25 DBs, 456 rows) inspected 2026-10-27 (Linux) — field names/types only, no values captured",
+  "provenance": "aggregate shape of live v6 stores (25 DBs, 456 rows) inspected 2026-10-27 (Linux); drift rescan of 28 live v6 stores (375 rows, 5808 items) 2026-11-29 — field names/types only, no values captured",
   "fields": {
     "kind": {
       "types": ["str"], "presence": "always", "status": "verified",
@@ -25,15 +25,27 @@
       "values": ["user_message_chunk"], "closed": true,
       "note": "ACP session-update discriminator"
     },
+    "content[].messageId": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "messageId-keyed streaming item family — observed 2026-11-29"
+    },
     "content[].content": {
       "types": ["dict"], "presence": "always", "status": "verified",
       "note": "ACP ContentBlock"
     },
     "content[].content.type": {
       "types": ["str"], "presence": "always", "status": "verified",
-      "values": ["text", "image", "resource"],
-      "documented_unverified": ["audio", "resource_link"],
-      "note": "ACP ContentBlock type — upstream union also defines audio/resource_link, never observed"
+      "values": ["text", "image", "resource", "resource_link"],
+      "documented_unverified": ["audio"],
+      "note": "ACP ContentBlock type — 'resource_link' promoted to observed 2026-11-29; only 'audio' remains unseen"
+    },
+    "content[].content.name": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
+    },
+    "content[].content.uri": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
     },
     "content[].content.text": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
@@ -104,9 +116,14 @@
     "userEdits.commands[].commandLine": {
       "types": ["str"], "presence": "always", "status": "unverified",
       "note": "observed under v1 only — see parent"
+    },
+    "streaming": {
+      "types": ["bool"], "presence": "sometimes", "status": "verified",
+      "note": "top-level streaming flag on the newer event-family rows — observed 2026-11-29"
     }
   },
   "notes": [
-    "userEdits appeared on ~31% of sampled v6 user_message rows; commands[] is a v1-era shape kept as unverified documentation."
+    "userEdits appeared on ~31% of sampled v6 user_message rows; commands[] is a v1-era shape kept as unverified documentation.",
+    "2026-11-29 drift rescan: resource_link content items (uri/name) and the messageId-keyed streaming envelope family observed."
   ]
 }

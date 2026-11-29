@@ -106,6 +106,22 @@
       "note": "never observed under v1 — a v1 store carrying it is an undocumented-kind contradiction"
     },
     {
+      "file": "progress_marker.schema-v6.json",
+      "kind": "progress_marker",
+      "meta_schema_version": 6,
+      "status": "verified",
+      "observed": {"stores": 1, "rows": 19},
+      "note": "first observed 2026-11-29 — shell/terminal lifecycle markers; single-store evidence"
+    },
+    {
+      "file": "scripted_run.schema-v6.json",
+      "kind": "scripted_run",
+      "meta_schema_version": 6,
+      "status": "verified",
+      "observed": {"stores": 1, "rows": 3},
+      "note": "first observed 2026-11-29 — replayed scripted tool-call bundles; single-store evidence"
+    },
+    {
       "file": "tool_call_update.schema-v1.json",
       "kind": "tool_call_update",
       "meta_schema_version": 1,
@@ -125,7 +141,7 @@
   "kind_vocabulary": {
     "verified": {
       "1": ["agent_message", "agent_thought", "tool_call", "user_message"],
-      "6": ["agent_message", "agent_thought", "plan", "subagent", "tool_call", "user_message"]
+      "6": ["agent_message", "agent_thought", "plan", "progress_marker", "scripted_run", "subagent", "tool_call", "user_message"]
     },
     "documented_unverified": ["tool_call_update"],
     "note": "a messages.kind outside this union is an undocumented-kind contradiction — the intended drift signal"

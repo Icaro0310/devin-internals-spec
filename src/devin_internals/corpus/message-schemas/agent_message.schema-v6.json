@@ -6,7 +6,7 @@
   "kind": "agent_message",
   "meta_schema_version": 6,
   "status": "verified",
-  "provenance": "aggregate shape of live v6 stores (32 DBs, 7443 rows) inspected 2026-10-27 (Linux) — field names/types only, no values captured",
+  "provenance": "aggregate shape of live v6 stores (32 DBs, 7443 rows) inspected 2026-10-27 (Linux); drift rescan of 28 live v6 stores (2641 rows, 25304 items) 2026-11-29 — field names/types only, no values captured",
   "fields": {
     "kind": {
       "types": ["str"], "presence": "always", "status": "verified",
@@ -25,9 +25,13 @@
       "types": ["list"], "presence": "always", "status": "verified"
     },
     "content[].sessionUpdate": {
-      "types": ["str"], "presence": "always", "status": "verified",
+      "types": ["str"], "presence": "sometimes", "status": "verified",
       "values": ["agent_message_chunk"], "closed": true,
-      "note": "ACP session-update discriminator"
+      "note": "ACP session-update discriminator — absent on the messageId-keyed streaming item family observed 2026-11-29 (demoted from 'always')"
+    },
+    "content[].messageId": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "messageId-keyed streaming item family — observed 2026-11-29; those items carry no sessionUpdate"
     },
     "content[].content": {
       "types": ["dict"], "presence": "always", "status": "verified",
@@ -35,12 +39,29 @@
     },
     "content[].content.type": {
       "types": ["str"], "presence": "always", "status": "verified",
-      "values": ["text"],
-      "documented_unverified": ["image", "audio", "resource_link", "resource"],
-      "note": "only 'text' blocks observed on agent_message chunks (all sampled versions)"
+      "values": ["text", "resource_link"],
+      "documented_unverified": ["image", "audio", "resource"],
+      "note": "'resource_link' promoted to observed 2026-11-29 (agent_message items may carry link cards)"
     },
     "content[].content.text": {
-      "types": ["str"], "presence": "always", "status": "verified"
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "absent on resource_link items — demoted from 'always' 2026-11-29"
+    },
+    "content[].content.mimeType": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
+    },
+    "content[].content.name": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
+    },
+    "content[].content.size": {
+      "types": ["int"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
+    },
+    "content[].content.uri": {
+      "types": ["str"], "presence": "sometimes", "status": "verified",
+      "note": "resource_link items — observed 2026-11-29"
     },
     "content[]._meta": {
       "types": ["dict"], "presence": "always", "status": "verified",
@@ -54,9 +75,14 @@
     "content[]._meta[\"cognition.ai/timestamp\"]": {
       "types": ["str"], "presence": "sometimes", "status": "verified",
       "note": "ISO-8601 timestamp string; ~13% of sampled v6 items, always under v1"
+    },
+    "streaming": {
+      "types": ["bool"], "presence": "sometimes", "status": "verified",
+      "note": "top-level streaming flag on the newer event-family rows — observed 2026-11-29"
     }
   },
   "notes": [
-    "turnId presence is per-store (0% or 100% of a store's rows, never mixed) — always under v1, sometimes under v6."
+    "turnId presence is per-store (0% or 100% of a store's rows, never mixed) — always under v1, sometimes under v6.",
+    "2026-11-29 drift rescan: items keyed by messageId (no sessionUpdate) form a second observed envelope family; resource_link content items carry uri/name/mimeType/size instead of text."
   ]
 }

@@ -92,11 +92,12 @@ def _user_message_payload(**over):
 
 def test_corpus_loads_every_fixture(corpus):
     # one fixture per (kind, version) — no gaps, no duplicates
-    assert len(corpus.message_fixtures) == 12
+    assert len(corpus.message_fixtures) == 14
     kinds = {k for k, _v in corpus.message_fixtures}
     assert kinds == {
         "user_message", "agent_message", "agent_thought",
         "tool_call", "plan", "subagent", "tool_call_update",
+        "progress_marker", "scripted_run",
     }
 
 

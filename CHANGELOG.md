@@ -17,6 +17,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `drift_spec.py` (`spec/consumer_check`); a forgotten regen
   (e.g. the devin-assure evals corpus on the 0.3.4 bump) surfaces as
   a violation within 24h.
+- Message-schema corpus (v6): new `progress_marker` and `scripted_run`
+  kind fixtures — both first observed 2026-11-29 on a single live store
+  (19 and 3 rows). `progress_marker` carries `marker`
+  {eventId,kind,shellId,timestampMs}; `scripted_run` bundles replayed
+  `tool_call` child envelopes (`childMessages[]`,
+  `cognition.ai/eventType=scripted_tools`). Manifest kind vocabulary
+  extended accordingly.
+- Message-schema corpus (v6) fields from the 2026-11-29 drift rescan:
+  `streaming`/`sourceEventId`/`environmentSuggestionStart`/`shellSources`/
+  `terminal`/`content.rawOutput`/`content.content[].{changes,terminalId}`
+  on `tool_call`; `messageId`-keyed item family, `streaming`,
+  `thinkingDurationMs` and `resource_link` block fields
+  (`uri`/`name`/`mimeType`/`size`) on `agent_message`/`agent_thought`/
+  `user_message`; `meta.info.{_meta,activatedPlugins,
+  availableMentionTypes,failedPlugins}` and top-level
+  `history_skeleton`/`payload_bytes`/`source_history`/`writer`.
 
 ### Changed
 
@@ -44,6 +60,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `phase`, `command`, `durationMs`, `exitCode`, `output`, `showOutput`,
   `decision`, `error`, `errorKind` — now declared `sometimes`/`verified`)
   that legitimately lack `inferenceToolName` and `content.kind`.
+- `tool_call` corpus fixture (v6), 2026-11-29 drift rescan:
+  `content._meta.cognition.ai/exitCode` widened `int` → `int|str` (the
+  environment/terminal event family serialises meta values as strings);
+  `content.status` += `in_progress`, `content.kind` += `other`,
+  `content.content[].type` += `terminal` (all promoted from
+  `documented_unverified` after live observation).
+- `agent_message`/`agent_thought` corpus fixtures (v6):
+  `content[].sessionUpdate` demoted `always` → `sometimes` — the
+  messageId-keyed streaming item family carries no sessionUpdate;
+  `agent_message.content[].content.text` demoted to `sometimes`
+  (resource_link items carry uri/name/mimeType/size instead);
+  `content[].content.type` += `resource_link` on both message kinds.
 
 ## [0.3.4] - 2026-11-11
 
