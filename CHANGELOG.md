@@ -36,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Schema gate bumped to **v21** (`LATEST_KNOWN_SCHEMA` / `VERIFIED_SCHEMA`)
+  after a live v21 `sessions.db` was field-inspected on 2026-12-09: migration
+  21 (`window_tools`) is additive and only adds `session_window_tools`
+  (`session_id` primary key / foreign key to `sessions`, `window_tools_json`).
+  `fixtures.create_sessions_db` now emits the v21 DDL delta, generated healthy
+  install states default to v21, and the detector boundary moved to v22 as
+  the first unknown version.
 - `.github/workflows/auto-approve.yml` repins the
   `pr-approve` caller to `devin-powerups` `@v1.17` (was v1.16);
   `tests/test_auto_approve_gate.py` now pins and documents the

@@ -70,7 +70,7 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Raises:
         SchemaDetectionError: file missing, or missing the expected tables.
-        UnknownSchemaVersionError: version outside the known range 1..18.
+        UnknownSchemaVersionError: version outside the registered known range.
     """
     path = Path(db_path).expanduser()
     if not path.exists():
