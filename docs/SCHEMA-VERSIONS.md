@@ -19,19 +19,21 @@ The schema version is `MAX(version)` in `refinery_schema_history`.
 v17 install (2026-10-22, Linux) — it does **not** reliably mirror
 `MAX(version)`; the ledger is the marker of record.
 
-Supported range: `MIN_SUPPORTED_SCHEMA..LATEST_KNOWN_SCHEMA` = **15..18**
-(`src/devin_internals/schema.py`). Anything outside `1..18` raises
+Supported range: `MIN_SUPPORTED_SCHEMA..LATEST_KNOWN_SCHEMA` = **15..21**
+(`src/devin_internals/schema.py`). Anything outside `1..21` raises
 `UnknownSchemaVersionError`; 1..14 open but report `supported: false`.
 Known/supported ≠ verified: the detector reports `verified: true` only at
-`VERIFIED_SCHEMA` = **17** — v18 is registered as observed drift
-(the devin-dream D06 canary fixture below), never field-inspected.
+`VERIFIED_SCHEMA` = **21**, the newest field-inspected layout.
 
 | version | first landed | contents (high level) | evidence |
 |---|---|---|---|
 | v1–v15 | 2026-05-06 | base schema through `add_hidden_column`-era migrations; field list not published (ledger rows are treated as row content) | release dates recorded in `docs/SPEC.md`; v15 supported, never field-verified |
 | v16 | 2026-07-05 | `sessions.metadata` (session JSON metadata column) | inferred from v16→v17 delta; **unverified** at field level |
 | v17 | 2026-09-14 | `subagent_heads` table + `prompt_history` indexes; full field-by-field spec in `docs/SCHEMA.md` | **(verified)** 2026-09-29 Windows, re-verified live 2026-10-22 Linux (17 ledger rows) |
-| v18 | drift fixture | ledger row `18` observed in the devin-dream D06 *schema-drift canary* `sessions.db`; inner layout not field-inspected | **(observed drift, unverified)** — `fixtures/schema-versions/sessions-v18.db` vendored byte-verbatim from devin-assure's golden corpus, sha256-pinned in `manifest.json`; `LATEST_KNOWN_SCHEMA` accepts it, `VERIFIED_SCHEMA` stays 17 |
+| v18 | 2026-10-26 | `tool_call_state.source_node_ids TEXT` | **(verified)** live v20 store field-inspected 2026-10-26; first observed through the devin-dream D06 drift canary (`fixtures/schema-versions/sessions-v18.db`, sha256-pinned in `manifest.json`) |
+| v19 | 2026-10-26 | `message_search` FTS5 virtual table | **(verified)** live v20 store field-inspected 2026-10-26 |
+| v20 | 2026-10-26 | `live_row_times` table | **(verified)** live v20 store field-inspected 2026-10-26 |
+| v21 | 2026-12-09 | `session_window_tools` table (`session_id` PK/FK to `sessions`, `window_tools_json`) | **(verified)** live v21 store field-inspected 2026-12-09 |
 
 ### Ledger-semantics caveats (verified live, 2026-10-22)
 
@@ -101,9 +103,8 @@ meanings: `LATEST_KNOWN_SCHEMA` is the newest version **observed** in the
 wild; `VERIFIED_SCHEMA` is the newest version **verified field-by-field**
 (step 2). Canary registration — recording an observed-but-unverified
 version into `LATEST_KNOWN_SCHEMA` — is a documented step of this
-protocol, not an exception carved out of it. A gap such as
-`LATEST_KNOWN_SCHEMA=18` with `VERIFIED_SCHEMA=17` therefore means the
-canary is registered and the v18 field diff is still pending;
+protocol, not an exception carved out of it. A gap between the two means
+the canary is registered and the newest field diff is still pending;
 `VERIFIED_SCHEMA` bumps only when step 2 completes.
 
 ## 5. Known gaps (explicit)

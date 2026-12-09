@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 MIN_SUPPORTED_SCHEMA = 15
-LATEST_KNOWN_SCHEMA = 20
+LATEST_KNOWN_SCHEMA = 21
 # Newest version whose *layout* was field-inspected (docs/SCHEMA.md).
 # v18 was registered as observed-drift (the ledger row exists in the
 # devin-dream D06 drift fixture) without a real store ever being opened;
@@ -21,7 +21,11 @@ LATEST_KNOWN_SCHEMA = 20
 # message_search FTS5 (19), live_row_times (20) — and every column the
 # spec reads (sessions, message_nodes, prompt_history) is unchanged in
 # name and type, so ``verified`` advances to 20.
-VERIFIED_SCHEMA = 20
+# v21 field-inspected 2026-12-09 on a live store: the ledger row is
+# `window_tools` and the only DDL change is the new table
+# session_window_tools (session_id PK/FK -> sessions, window_tools_json);
+# every table the spec reads is unchanged.
+VERIFIED_SCHEMA = 21
 
 SCHEMA_COMPAT_KEY = "schema_compat_version"
 
@@ -66,7 +70,7 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Raises:
         SchemaDetectionError: file missing, or missing the expected tables.
-        UnknownSchemaVersionError: version outside the known range 1..18.
+        UnknownSchemaVersionError: version outside the registered known range.
     """
     path = Path(db_path).expanduser()
     if not path.exists():

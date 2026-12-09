@@ -47,9 +47,9 @@ of silently misreading your data.
 
 Everything Devin stores on your disk is kept in undocumented SQLite databases
 whose schema **changes without notice**: `sessions.db` has already gone through
-**20 verified migrations** (v1–v15 on 2026-05-06, v16 on 2026-07-05, v17 on
-2026-09-14, v18–v20 on 2026-10-26 — live v20 store field-inspected;
-docs/SCHEMA.md §4).
+**21 verified migrations** (v1–v15 on 2026-05-06, v16 on 2026-07-05, v17 on
+2026-09-14, v18–v20 on 2026-10-26, v21 on 2026-12-09 — live v21 store
+field-inspected; docs/SCHEMA.md §4).
 Any tool that reads these stores has to reverse-engineer the format — and when
 Cognition ships the next migration, those tools break *silently*: wrong counts,
 missed rows, or corrupted interpretation, with no error raised.
@@ -322,8 +322,8 @@ hold auth tokens and PII. `--fail-on-flags` exits 1 for CI.
 - **Private, volatile internals.** These stores are implementation details of
   Devin; the schema can change in any release. Only what is marked "verified"
   in `docs/SPEC.md` should be relied on.
-- **Field-verified against schema v20** (the newest inspected layout — a live
-  v20 store was field-inspected on 2026-10-26; migrations 18–20 are all
+- **Field-verified against schema v21** (the newest inspected layout — a live
+  v21 store was field-inspected on 2026-12-09; migrations 18–21 are all
   additive, docs/SCHEMA.md §4). The
   detector *refuses* versions it doesn't know — that's a feature, but it means
   new Devin releases will break detection until the spec is updated.

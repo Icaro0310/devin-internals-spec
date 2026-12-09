@@ -65,19 +65,32 @@ def test_sessions_db_fixture_opens_and_is_populated(tmp_path):
         con.close()
 
 
-def _tool_call_cols(db_path) -> set[str]:
+def _table_info(db_path, table: str) -> list[tuple]:
     con = sqlite3.connect(db_path)
     try:
-        return {row[1] for row in con.execute("PRAGMA table_info(tool_call_state)")}
+        return list(con.execute(f"PRAGMA table_info({table})"))
     finally:
         con.close()
 
 
+def _foreign_keys(db_path, table: str) -> list[tuple]:
+    con = sqlite3.connect(db_path)
+    try:
+        return list(con.execute(f"PRAGMA foreign_key_list({table})"))
+    finally:
+        con.close()
+
+
+def _tool_call_cols(db_path) -> set[str]:
+    return {row[1] for row in _table_info(db_path, "tool_call_state")}
+
+
 def test_sessions_db_version_deltas_match_inspected_layout(tmp_path):
-    """Generated stores apply the additive v18-v20 deltas per version."""
+    """Generated stores apply the additive v18-v21 deltas per version."""
     db17 = create_sessions_db(tmp_path / "v17.db", schema_version=17)
     db19 = create_sessions_db(tmp_path / "v19.db", schema_version=19)
     db20 = create_sessions_db(tmp_path / "v20.db", schema_version=20)
+    db21 = create_sessions_db(tmp_path / "v21.db", schema_version=21)
 
     assert "source_node_ids" not in _tool_call_cols(db17)
     assert "message_search" not in _tables(db17)
@@ -90,6 +103,23 @@ def test_sessions_db_version_deltas_match_inspected_layout(tmp_path):
     assert "source_node_ids" in _tool_call_cols(db20)
     assert "message_search" in _tables(db20)
     assert "live_row_times" in _tables(db20)
+    assert "session_window_tools" not in _tables(db20)
+
+    assert "source_node_ids" in _tool_call_cols(db21)
+    assert "message_search" in _tables(db21)
+    assert "live_row_times" in _tables(db21)
+    assert "session_window_tools" in _tables(db21)
+    assert [
+        (row[1], row[2], row[3], row[5])
+        for row in _table_info(db21, "session_window_tools")
+    ] == [
+        ("session_id", "TEXT", 0, 1),
+        ("window_tools_json", "TEXT", 1, 0),
+    ]
+    assert [
+        (row[2], row[3], row[4], row[6])
+        for row in _foreign_keys(db21, "session_window_tools")
+    ] == [("sessions", "session_id", "id", "CASCADE")]
 
 
 def test_acp_messages_fixture_opens(tmp_path):

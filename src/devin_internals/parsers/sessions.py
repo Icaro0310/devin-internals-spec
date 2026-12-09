@@ -187,7 +187,7 @@ class SessionsStore:
 
     Raises:
         SchemaDetectionError: file missing or not a sessions.db.
-        UnknownSchemaVersionError: schema version newer than v18.
+        UnknownSchemaVersionError: schema version outside the registered known range.
         SchemaError: schema version known but below ``min_supported``.
     """
 
