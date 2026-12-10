@@ -150,7 +150,7 @@ else:
 sessions_db = root / "cli" / "sessions.db"
 
 detect_schema_version(sessions_db)
-# {"schema_version": 20, "known": True, "min_supported": 15, ...}
+# {"schema_version": 21, "known": True, "min_supported": 15, ...}
 
 with SessionsStore(sessions_db) as store:
     store.sessions()  # typed dataclasses
@@ -322,8 +322,8 @@ hold auth tokens and PII. `--fail-on-flags` exits 1 for CI.
 - **Private, volatile internals.** These stores are implementation details of
   Devin; the schema can change in any release. Only what is marked "verified"
   in `docs/SPEC.md` should be relied on.
-- **Field-verified against schema v20** (the newest inspected layout — a live
-  v20 store was field-inspected on 2026-10-26; migrations 18–20 are all
+- **Field-verified against schema v21** (the newest inspected layout — a live
+  v21 store was field-inspected on 2026-12-11; migrations 18–21 are all
   additive, docs/SCHEMA.md §4). The
   detector *refuses* versions it doesn't know — that's a feature, but it means
   new Devin releases will break detection until the spec is updated.

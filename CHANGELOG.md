@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Schema gate bumped to **v21** (`LATEST_KNOWN_SCHEMA` / `VERIFIED_SCHEMA`)
+  after a live v21 `sessions.db` (Devin CLI 3000.17.16) was field-inspected:
+  migration 21 `window_tools` only adds the `session_window_tools` table, so
+  every column the spec reads is unchanged; versions above 21 still refuse
+  loudly. Until now every downstream tool refused current Devin CLI stores.
+- `fixtures.create_sessions_db` applies the v21 delta; the install-states
+  corpora (vendored + packaged) are regenerated to the v21 default.
+
 ### Added
 
 - `docs/SCHEMA-VERSIONS.md` §4 drift protocol gains step 6

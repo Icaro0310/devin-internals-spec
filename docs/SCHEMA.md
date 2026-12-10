@@ -1,11 +1,12 @@
 # SCHEMA.md — Devin local stores, field by field
 
-Reference for the three local stores. **Verified against schema v20**
+Reference for the three local stores. **Verified against schema v21**
 (`sessions.db` migration ledger) — a live v20 store was field-inspected on
-2026-10-26: migrations 18–20 are all additive (`tool_call_state.source_node_ids`
-in 18, `message_search` FTS5 in 19, `live_row_times` in 20) and every column
+2026-10-26 and a live v21 store on 2026-12-11: migrations 18–21 are all
+additive (`tool_call_state.source_node_ids` in 18, `message_search` FTS5 in
+19, `live_row_times` in 20, `session_window_tools` in 21) and every column
 the spec reads is unchanged in name and type, so the v17 field map below
-still applies and v20 is the newest *verified* layout (§4). Unless marked
+still applies and v21 is the newest *verified* layout (§4). Unless marked
 otherwise, every field below was observed in the live DDL (`sqlite_master` +
 `PRAGMA table_info`) — *structure only; row content is never published*.
 
@@ -233,13 +234,19 @@ UTF-8 with `errors="replace"`. Individual `windsurfSpace.*` key names are
   USING fts5(content, content='', contentless_delete=1, tokenize='unicode61')`,
   20 `live_row_times` adds `CREATE TABLE live_row_times (session_id TEXT NOT
   NULL, row_key TEXT NOT NULL, started_at TEXT NOT NULL, PRIMARY KEY
-  (session_id, row_key))`. `VERIFIED_SCHEMA` is therefore 20; `> 20` still
+  (session_id, row_key))`.
+- **v21 DDL**: a live v21 store (Devin CLI 3000.17.16) was field-inspected
+  on 2026-12-11 — migration 21 `window_tools` only adds `CREATE TABLE
+  session_window_tools (session_id TEXT PRIMARY KEY, window_tools_json TEXT
+  NOT NULL, FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE
+  CASCADE)`; apart from SQL comments, every other table's DDL is identical
+  to the v20 fixture. `VERIFIED_SCHEMA` is therefore 21; `> 21` still
   raises `UnknownSchemaVersionError`. The vendored
   `fixtures/schema-versions/sessions-v18.db` / `sessions-v19.db` (devin-dream
   D06 drift canaries, synthetic ledger rows) now pin in-range detection —
   `verified` reports `False` for both, since neither is the newest
   inspected layout.
-- **v15/v16 DDL**: only v17's base DDL plus the additive v18–v20 deltas
+- **v15/v16 DDL**: only v17's base DDL plus the additive v18–v21 deltas
   were inspected. The real migration list (names/deltas) lives in
   `refinery_schema_history` *rows*, which are row content and were not
   read. Fixtures therefore model the v17 layout plus the inspected deltas —
