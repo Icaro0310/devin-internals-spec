@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 MIN_SUPPORTED_SCHEMA = 15
-LATEST_KNOWN_SCHEMA = 20
+LATEST_KNOWN_SCHEMA = 21
 # Newest version whose *layout* was field-inspected (docs/SCHEMA.md).
 # v18 was registered as observed-drift (the ledger row exists in the
 # devin-dream D06 drift fixture) without a real store ever being opened;
@@ -20,8 +20,11 @@ LATEST_KNOWN_SCHEMA = 20
 # 18-20 are all additive — tool_call_state.source_node_ids (18),
 # message_search FTS5 (19), live_row_times (20) — and every column the
 # spec reads (sessions, message_nodes, prompt_history) is unchanged in
-# name and type, so ``verified`` advances to 20.
-VERIFIED_SCHEMA = 20
+# name and type, so ``verified`` advances to 20. On 2026-12-11 a live
+# v21 sessions.db (Devin CLI 3000.17.16) was field-inspected: migration
+# 21 (window_tools) only adds the session_window_tools table and the
+# columns the spec reads are unchanged, so ``verified`` advances to 21.
+VERIFIED_SCHEMA = 21
 
 SCHEMA_COMPAT_KEY = "schema_compat_version"
 
@@ -57,7 +60,7 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Returns the version contract::
 
-        {"schema_version": 18, "known": True, "min_supported": 15, ...}
+        {"schema_version": 21, "known": True, "min_supported": 15, ...}
 
     ``verified`` reports whether the version matches the newest
     field-inspected layout (:data:`VERIFIED_SCHEMA`) — a version can be
@@ -66,7 +69,8 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Raises:
         SchemaDetectionError: file missing, or missing the expected tables.
-        UnknownSchemaVersionError: version outside the known range 1..18.
+        UnknownSchemaVersionError: version outside the known range
+            1..:data:`LATEST_KNOWN_SCHEMA`.
     """
     path = Path(db_path).expanduser()
     if not path.exists():

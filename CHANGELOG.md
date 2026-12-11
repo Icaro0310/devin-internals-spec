@@ -36,6 +36,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Schema gate bumped to **v21** (`LATEST_KNOWN_SCHEMA` / `VERIFIED_SCHEMA`)
+  after a live v21 `sessions.db` (Devin CLI 3000.17.16) was field-inspected:
+  migration 21 `window_tools` only adds the `session_window_tools` table, so
+  every column the spec reads is unchanged; versions above 21 still refuse
+  loudly. Until now every downstream tool refused current Devin CLI stores.
+- `fixtures.create_sessions_db` applies the v21 delta; the install-states
+  corpora (vendored + packaged) are regenerated to the v21 default
+  (only the devin-cli stores whose content changes).
+- `fixtures/schema-versions/`: `sessions-v19.db` is now registered as
+  in-range, and a synthetic `sessions-v22.db` is the committed
+  first-unknown-version canary.
 - `.github/workflows/auto-approve.yml` repins the
   `pr-approve` caller to `devin-powerups` `@v1.17` (was v1.16);
   `tests/test_auto_approve_gate.py` now pins and documents the

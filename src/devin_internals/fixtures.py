@@ -19,12 +19,13 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-LATEST_KNOWN_SCHEMA = 20
+LATEST_KNOWN_SCHEMA = 21
 MIN_SUPPORTED_SCHEMA = 15
 DEFAULT_SEED = 0xD317
 
 # Dates the real migrations landed (docs/SPEC.pt-BR.md §1 — public timeline,
-# not row content; 18-20 observed in the live v20 store's ledger,
+# not row content; 18-20 observed in the live v20 store's ledger and 21
+# in a live v21 store's (an install's applied_on, not a release date),
 # field-inspected 2026-10-26). Versions without an observed date get an
 # obviously synthetic one.
 _MIGRATION_APPLIED_ON = {
@@ -34,6 +35,7 @@ _MIGRATION_APPLIED_ON = {
     18: "2026-10-26",
     19: "2026-10-26",
     20: "2026-10-26",
+    21: "2026-11-26",
 }
 _FUTURE_MIGRATION_DATE = "9999-12-31"
 
@@ -142,6 +144,11 @@ _SESSIONS_DB_DELTAS = {
     row_key     TEXT NOT NULL,
     started_at  TEXT NOT NULL,
     PRIMARY KEY (session_id, row_key)
+);""",
+    21: """CREATE TABLE session_window_tools (
+    session_id        TEXT PRIMARY KEY,
+    window_tools_json TEXT NOT NULL,
+    FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
 );""",
 }
 

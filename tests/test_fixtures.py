@@ -74,10 +74,11 @@ def _tool_call_cols(db_path) -> set[str]:
 
 
 def test_sessions_db_version_deltas_match_inspected_layout(tmp_path):
-    """Generated stores apply the additive v18-v20 deltas per version."""
+    """Generated stores apply the additive v18-v21 deltas per version."""
     db17 = create_sessions_db(tmp_path / "v17.db", schema_version=17)
     db19 = create_sessions_db(tmp_path / "v19.db", schema_version=19)
     db20 = create_sessions_db(tmp_path / "v20.db", schema_version=20)
+    db21 = create_sessions_db(tmp_path / "v21.db", schema_version=21)
 
     assert "source_node_ids" not in _tool_call_cols(db17)
     assert "message_search" not in _tables(db17)
@@ -90,6 +91,29 @@ def test_sessions_db_version_deltas_match_inspected_layout(tmp_path):
     assert "source_node_ids" in _tool_call_cols(db20)
     assert "message_search" in _tables(db20)
     assert "live_row_times" in _tables(db20)
+    assert "session_window_tools" not in _tables(db20)
+
+    assert "source_node_ids" in _tool_call_cols(db21)
+    assert "message_search" in _tables(db21)
+    assert "live_row_times" in _tables(db21)
+    assert "session_window_tools" in _tables(db21)
+    con = sqlite3.connect(db21)
+    try:
+        cols = [
+            (r[1], r[2], r[3], r[5])
+            for r in con.execute("PRAGMA table_info(session_window_tools)")
+        ]
+        fks = [
+            (r[2], r[3], r[4], r[6])
+            for r in con.execute("PRAGMA foreign_key_list(session_window_tools)")
+        ]
+    finally:
+        con.close()
+    assert cols == [
+        ("session_id", "TEXT", 0, 1),
+        ("window_tools_json", "TEXT", 1, 0),
+    ]
+    assert fks == [("sessions", "session_id", "id", "CASCADE")]
 
 
 def test_acp_messages_fixture_opens(tmp_path):

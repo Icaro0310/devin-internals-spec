@@ -28,11 +28,11 @@ def test_detects_v18(tmp_path):
     assert info["schema_compat_version"] == 18
     assert info["known"] is True
     assert info["supported"] is True
-    # v18 is known but no longer the newest inspected layout (v20 is),
+    # v18 is known but no longer the newest inspected layout (v21 is),
     # so verified reports False for a v18 store.
     assert info["verified"] is False
     assert info["min_supported"] == 15
-    assert info["max_supported"] == 20
+    assert info["max_supported"] == 21
 
 
 def test_detects_committed_v18_fixture():
@@ -48,6 +48,14 @@ def test_detects_committed_v18_fixture():
     assert info["verified"] is False
 
 
+def test_committed_v22_fixture_raises():
+    """The committed first-unknown-version canary still fails loudly."""
+    db = SCHEMA_VERSIONS_CORPUS / "sessions-v22.db"
+
+    with pytest.raises(UnknownSchemaVersionError, match="version 22"):
+        detect_schema_version(db)
+
+
 def test_committed_v19_fixture_detects():
     """v19 was the canary before the bump — now inside the known range."""
     db = SCHEMA_VERSIONS_CORPUS / "sessions-v19.db"
@@ -61,17 +69,17 @@ def test_committed_v19_fixture_detects():
 
 
 def test_last_verified_layout_reports_verified(tmp_path):
-    db = create_sessions_db(tmp_path / "sessions.db", schema_version=20)
+    db = create_sessions_db(tmp_path / "sessions.db", schema_version=21)
 
     info = detect_schema_version(db)
 
-    assert info["schema_version"] == 20
+    assert info["schema_version"] == 21
     assert info["known"] is True
     assert info["supported"] is True
     assert info["verified"] is True
 
-    # The generated store must carry the inspected v20 layout, not v17 DDL
-    # with a faked ledger marker (migrations 18-20 are all additive).
+    # The generated store must carry the inspected v21 layout, not v17 DDL
+    # with a faked ledger marker (migrations 18-21 are all additive).
     con = sqlite3.connect(db)
     try:
         tables = {
@@ -88,15 +96,16 @@ def test_last_verified_layout_reports_verified(tmp_path):
     assert "source_node_ids" in tool_call_cols
     assert "message_search" in tables
     assert "live_row_times" in tables
+    assert "session_window_tools" in tables
 
 
 def test_accepts_str_path_and_tilde(tmp_path):
     db = create_sessions_db(tmp_path / "sessions.db")
     info = detect_schema_version(str(db))
-    assert info["schema_version"] == 20
+    assert info["schema_version"] == 21
 
 
-@pytest.mark.parametrize("version", [21, 99])
+@pytest.mark.parametrize("version", [22, 99])
 def test_unknown_version_fails_loudly(tmp_path, version):
     db = create_sessions_db(tmp_path / "sessions.db", schema_version=version)
 
