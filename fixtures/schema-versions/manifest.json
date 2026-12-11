@@ -22,11 +22,25 @@
       "file": "sessions-v19.db",
       "schema_version": 19,
       "expected": {
-        "raises": "UnknownSchemaVersionError"
+        "known": true,
+        "supported": true,
+        "verified": false
       },
       "provenance": {
         "origin": "synthetic — devin_internals.fixtures.create_sessions_db(schema_version=19, seed=DEFAULT_SEED)",
         "sha256": "c65745f74d548e86f9953449e4f05befb2fdcd69814a37881d0014d25d8c4479",
+        "note": "was the first version above the registered range; inside the known range since the v20 bump"
+      }
+    },
+    {
+      "file": "sessions-v22.db",
+      "schema_version": 22,
+      "expected": {
+        "raises": "UnknownSchemaVersionError"
+      },
+      "provenance": {
+        "origin": "synthetic — devin_internals.fixtures.create_sessions_db(schema_version=22, seed=DEFAULT_SEED)",
+        "sha256": "2057789fd7454dbebdc8359ab7a439a93dd331af15ce0177a76385cc7642f1ad",
         "note": "first version above the registered range — boundary canary proving the detector still fails loudly past LATEST_KNOWN_SCHEMA"
       }
     }

@@ -93,8 +93,27 @@ def test_sessions_db_version_deltas_match_inspected_layout(tmp_path):
     assert "live_row_times" in _tables(db20)
     assert "session_window_tools" not in _tables(db20)
 
+    assert "source_node_ids" in _tool_call_cols(db21)
+    assert "message_search" in _tables(db21)
     assert "live_row_times" in _tables(db21)
     assert "session_window_tools" in _tables(db21)
+    con = sqlite3.connect(db21)
+    try:
+        cols = [
+            (r[1], r[2], r[3], r[5])
+            for r in con.execute("PRAGMA table_info(session_window_tools)")
+        ]
+        fks = [
+            (r[2], r[3], r[4], r[6])
+            for r in con.execute("PRAGMA foreign_key_list(session_window_tools)")
+        ]
+    finally:
+        con.close()
+    assert cols == [
+        ("session_id", "TEXT", 0, 1),
+        ("window_tools_json", "TEXT", 1, 0),
+    ]
+    assert fks == [("sessions", "session_id", "id", "CASCADE")]
 
 
 def test_acp_messages_fixture_opens(tmp_path):

@@ -48,6 +48,14 @@ def test_detects_committed_v18_fixture():
     assert info["verified"] is False
 
 
+def test_committed_v22_fixture_raises():
+    """The committed first-unknown-version canary still fails loudly."""
+    db = SCHEMA_VERSIONS_CORPUS / "sessions-v22.db"
+
+    with pytest.raises(UnknownSchemaVersionError, match="version 22"):
+        detect_schema_version(db)
+
+
 def test_committed_v19_fixture_detects():
     """v19 was the canary before the bump — now inside the known range."""
     db = SCHEMA_VERSIONS_CORPUS / "sessions-v19.db"

@@ -24,7 +24,8 @@ MIN_SUPPORTED_SCHEMA = 15
 DEFAULT_SEED = 0xD317
 
 # Dates the real migrations landed (docs/SPEC.pt-BR.md §1 — public timeline,
-# not row content; 18-20 observed in the live v20 store's ledger,
+# not row content; 18-20 observed in the live v20 store's ledger and 21
+# in a live v21 store's (an install's applied_on, not a release date),
 # field-inspected 2026-10-26). Versions without an observed date get an
 # obviously synthetic one.
 _MIGRATION_APPLIED_ON = {

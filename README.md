@@ -47,9 +47,9 @@ of silently misreading your data.
 
 Everything Devin stores on your disk is kept in undocumented SQLite databases
 whose schema **changes without notice**: `sessions.db` has already gone through
-**20 verified migrations** (v1–v15 on 2026-05-06, v16 on 2026-07-05, v17 on
-2026-09-14, v18–v20 on 2026-10-26 — live v20 store field-inspected;
-docs/SCHEMA.md §4).
+**21 verified migrations** (v1–v15 on 2026-05-06, v16 on 2026-07-05, v17 on
+2026-09-14, v18–v20 on 2026-10-26 — live v20 store field-inspected; v21 seen
+on a live store field-inspected on 2026-12-11; docs/SCHEMA.md §4).
 Any tool that reads these stores has to reverse-engineer the format — and when
 Cognition ships the next migration, those tools break *silently*: wrong counts,
 missed rows, or corrupted interpretation, with no error raised.
@@ -360,7 +360,7 @@ small commits, a shared README and Windows/Linux platform guides.
 
 **What data does Devin store locally, and where?** Per this spec: a versioned `sessions.db` under `cli/` (sessions, tool-call state, transcripts), one `acp-messages/*.db` per GUI session, a `state.vscdb` KV store with `windsurfSpace.*` keys, `credentials.toml`, and a `refinery_schema_history` migration ledger. The verified details live in `docs/SPEC.md`; per-store version drift is tracked in `docs/SCHEMA-VERSIONS.md`, config/bookkeeping file formats in `docs/CONFIG-FILES.md`, `credentials.toml` specifically in `docs/CREDENTIALS-TOML.md`, and the consolidated store × tool read/write coverage matrix in `docs/STORE-MATRIX.md`.
 
-**What happens when Devin ships a new schema version?** Tools using this library fail loudly, not silently. `detect_schema_version()` returns a contract (`known`, `min_supported`) and raises on versions it does not recognize — field-verified against schema v17, with v18 registered as observed-drift, at time of writing.
+**What happens when Devin ships a new schema version?** Tools using this library fail loudly, not silently. `detect_schema_version()` returns a contract (`known`, `min_supported`) and raises on versions it does not recognize — field-verified against schema v21 at time of writing.
 
 **How is this different from other sessions.db parsers?** It also documents the Desktop GUI stores (`acp-messages/*.db`, `state.vscdb`, session locks, the migration ledger) that other tools don't cover, and adds the explicit schema-version gate. The library is the supported interface; `devin-inspect` is a thin CLI wrapper.
 

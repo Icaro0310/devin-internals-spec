@@ -60,7 +60,7 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Returns the version contract::
 
-        {"schema_version": 18, "known": True, "min_supported": 15, ...}
+        {"schema_version": 21, "known": True, "min_supported": 15, ...}
 
     ``verified`` reports whether the version matches the newest
     field-inspected layout (:data:`VERIFIED_SCHEMA`) — a version can be
@@ -69,7 +69,8 @@ def detect_schema_version(db_path: str | Path) -> dict[str, Any]:
 
     Raises:
         SchemaDetectionError: file missing, or missing the expected tables.
-        UnknownSchemaVersionError: version outside the known range 1..18.
+        UnknownSchemaVersionError: version outside the known range
+            1..:data:`LATEST_KNOWN_SCHEMA`.
     """
     path = Path(db_path).expanduser()
     if not path.exists():

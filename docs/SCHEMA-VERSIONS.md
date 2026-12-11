@@ -23,17 +23,18 @@ Supported range: `MIN_SUPPORTED_SCHEMA..LATEST_KNOWN_SCHEMA` = **15..21**
 (`src/devin_internals/schema.py`). Anything outside `1..21` raises
 `UnknownSchemaVersionError`; 1..14 open but report `supported: false`.
 Known/supported ≠ verified: the detector reports `verified: true` only at
-`VERIFIED_SCHEMA` = **17** — v18 is registered as observed drift
-(the devin-dream D06 canary fixture below), never field-inspected.
+`VERIFIED_SCHEMA` = **21**, the newest field-inspected layout (v18 was first
+registered as observed drift from the devin-dream D06 canary fixture below,
+and field-inspected later with v20).
 
 | version | first landed | contents (high level) | evidence |
 |---|---|---|---|
 | v1–v15 | 2026-05-06 | base schema through `add_hidden_column`-era migrations; field list not published (ledger rows are treated as row content) | release dates recorded in `docs/SPEC.md`; v15 supported, never field-verified |
 | v16 | 2026-07-05 | `sessions.metadata` (session JSON metadata column) | inferred from v16→v17 delta; **unverified** at field level |
 | v17 | 2026-09-14 | `subagent_heads` table + `prompt_history` indexes; full field-by-field spec in `docs/SCHEMA.md` | **(verified)** 2026-09-29 Windows, re-verified live 2026-10-22 Linux (17 ledger rows) |
-| v18 | drift fixture | ledger row `18` observed in the devin-dream D06 *schema-drift canary* `sessions.db`; inner layout not field-inspected | **(observed drift, unverified)** — `fixtures/schema-versions/sessions-v18.db` vendored byte-verbatim from devin-assure's golden corpus, sha256-pinned in `manifest.json`; `LATEST_KNOWN_SCHEMA` accepts it, `VERIFIED_SCHEMA` stays 17 |
+| v18 | drift fixture | ledger row `18` observed in the devin-dream D06 *schema-drift canary* `sessions.db`; inner layout not field-inspected | **(observed drift, unverified)** — `fixtures/schema-versions/sessions-v18.db` vendored byte-verbatim from devin-assure's golden corpus, sha256-pinned in `manifest.json`; `LATEST_KNOWN_SCHEMA` accepts it; the v18 delta was field-inspected later with the live v20 store |
 | v19–v20 | 2026-10-26 (ledger of a live store) | `message_search` FTS5 (19), `live_row_times` (20) | **(verified)** live v20 store field-inspected 2026-10-26 (`docs/SCHEMA.md` §4) |
-| v21 | 2026-11-26 (ledger of a live store) | `session_window_tools` table (migration `window_tools`) | **(verified)** live v21 store (Devin CLI 3000.17.16, Linux) field-inspected 2026-12-11 — only the new table; every other table's DDL matches the v20 fixture |
+| v21 | not known (`applied_on` 2026-11-26 on the one inspected install) | `session_window_tools` table (migration `window_tools`) | **(verified)** live v21 store (observed with Devin CLI 3000.17.16, Linux) field-inspected 2026-12-11 — only the new table; every other table's DDL matches the v20 fixture |
 
 ### Ledger-semantics caveats (verified live, 2026-10-22)
 
